@@ -86,8 +86,10 @@ function capsOf(user) {
 }
 
 function resourcesFor(user, type) {
+    // Like PVE::API2::Cluster resources: nodes are always listed, without
+    // their statistics when the user lacks Sys.Audit on them.
     if (USERS[user].length === 0) {
-        return [];
+        return type === 'vm' ? [] : [{ id: `node/${NODE}`, type: 'node', node: NODE, status: 'online', level: '' }];
     }
     let all = [
         {

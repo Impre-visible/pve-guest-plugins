@@ -514,6 +514,8 @@ async function nobodyScenario() {
     await page.waitForTimeout(9000); // two daemon polls and store loads
     let nodes = await treeNodes(page);
     let pgp = nodes.filter((n) => String(n.type).startsWith('pgp-'));
+    // PVE lists nodes to everyone, so only the daemon's check hides objects.
+    check('nobody: sees the node, as in PVE', nodes.some((n) => n.id === 'node/pve1'), '');
     check('nobody: sees no plugin object', pgp.length === 0, `${pgp.length} objects`);
     let direct = await page.evaluate(async () => {
         let t = Ext.util.Cookies.get('PVEAuthCookie');
