@@ -1,0 +1,81 @@
+{
+  "manifestVersion": 1,
+  "plugin": {
+    "id": "docker",
+    "version": "0.1.0",
+    "displayName": "Docker",
+    "interfaceVersions": ["1"],
+    "requires": { "pve-manager": ">=9.2" }
+  },
+  "endpoint": {
+    "scope": "node",
+    "implicit": {
+      "id": "local",
+      "config": { "socket": "unix:///var/run/docker.sock" }
+    }
+  },
+  "kinds": [
+    {
+      "kind": "stack",
+      "label": {
+        "singular": { "en": "Compose stack", "fr": "Stack Compose" },
+        "plural": { "en": "Compose stacks", "fr": "Stacks Compose" }
+      },
+      "icon": { "svg": "icons/stack.svg", "fallback": "fa fa-cubes" },
+      "tree": { "show": true, "order": 1.2 },
+      "statuses": {
+        "running": { "class": "running", "label": { "en": "running", "fr": "démarrée" } },
+        "partial": { "class": "running", "label": { "en": "partly running", "fr": "partiellement démarrée" } },
+        "stopped": { "class": "stopped", "label": { "en": "stopped", "fr": "arrêtée" } }
+      },
+      "fields": [
+        { "name": "containers", "title": { "en": "Running containers", "fr": "Conteneurs démarrés" }, "type": "string" },
+        { "name": "workingDir", "title": { "en": "Project directory", "fr": "Dossier du projet" }, "type": "string" },
+        { "name": "configFiles", "title": { "en": "Compose files", "fr": "Fichiers Compose" }, "type": "string" }
+      ],
+      "tabs": [
+        { "id": "summary", "kind": "summary", "title": { "en": "Summary", "fr": "Résumé" }, "iconCls": "fa fa-book", "privilege": "VM.Audit" },
+        { "id": "logs", "kind": "logs", "title": { "en": "Logs", "fr": "Journaux" }, "iconCls": "fa fa-list", "privilege": "VM.Console" },
+        { "id": "inspect", "kind": "json", "title": { "en": "Services", "fr": "Services" }, "iconCls": "fa fa-code", "privilege": "VM.Audit" }
+      ]
+    },
+    {
+      "kind": "container",
+      "label": {
+        "singular": { "en": "Docker container", "fr": "Conteneur Docker" },
+        "plural": { "en": "Docker containers", "fr": "Conteneurs Docker" }
+      },
+      "icon": { "svg": "icons/container.svg", "fallback": "fa fa-cube" },
+      "tree": { "show": true, "order": 1.3 },
+      "statuses": {
+        "created": { "class": "stopped", "label": { "en": "created", "fr": "créé" } },
+        "running": { "class": "running", "label": { "en": "running", "fr": "démarré" } },
+        "paused": { "class": "paused", "label": { "en": "paused", "fr": "en pause" } },
+        "restarting": { "class": "running", "label": { "en": "restarting", "fr": "redémarrage" } },
+        "removing": { "class": "stopped", "label": { "en": "removing", "fr": "suppression" } },
+        "exited": { "class": "stopped", "label": { "en": "exited", "fr": "arrêté" } },
+        "dead": { "class": "stopped", "label": { "en": "dead", "fr": "mort" } }
+      },
+      "fields": [
+        { "name": "image", "title": { "en": "Image", "fr": "Image" }, "type": "string" },
+        { "name": "state", "title": { "en": "State", "fr": "État" }, "type": "string" },
+        { "name": "health", "title": { "en": "Health", "fr": "Santé" }, "type": "string" },
+        { "name": "ports", "title": { "en": "Ports", "fr": "Ports" }, "type": "string" },
+        { "name": "stack", "title": { "en": "Stack", "fr": "Stack" }, "type": "string" },
+        { "name": "service", "title": { "en": "Service", "fr": "Service" }, "type": "string" },
+        { "name": "restart", "title": { "en": "Restart policy", "fr": "Redémarrage auto" }, "type": "string" },
+        { "name": "created", "title": { "en": "Created", "fr": "Créé le" }, "type": "date" }
+      ],
+      "metrics": {
+        "cpu": { "title": { "en": "CPU usage (host)", "fr": "CPU (part de l'hôte)" }, "unit": "fraction" },
+        "mem": { "title": { "en": "Memory usage", "fr": "Mémoire utilisée" }, "unit": "bytes" },
+        "maxmem": { "title": { "en": "Memory limit", "fr": "Limite mémoire" }, "unit": "bytes" }
+      },
+      "tabs": [
+        { "id": "summary", "kind": "summary", "title": { "en": "Summary", "fr": "Résumé" }, "iconCls": "fa fa-book", "privilege": "VM.Audit" },
+        { "id": "logs", "kind": "logs", "title": { "en": "Logs", "fr": "Journaux" }, "iconCls": "fa fa-list", "privilege": "VM.Console" },
+        { "id": "inspect", "kind": "json", "title": { "en": "Inspect", "fr": "Inspect" }, "iconCls": "fa fa-code", "privilege": "VM.Audit" }
+      ]
+    }
+  ]
+}

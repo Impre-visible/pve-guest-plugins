@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Three containers stacked: a Compose project. -->
+  <path fill="#000" fill-rule="evenodd" d="M1 10h14v5H1zm1.3 1.3v2.4h11.4v-2.4z"/>
+  <path fill="#000" fill-rule="evenodd" d="M2 5.5h12V9H2zm1.3 1.3v.9h9.4v-.9z"/>
+  <path fill="#000" fill-rule="evenodd" d="M3 1h10v3.5H3zm1.3 1.3v.9h7.4v-.9z"/>
+</svg>
