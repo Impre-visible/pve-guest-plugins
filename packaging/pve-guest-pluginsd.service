@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[Unit]
+Description=pve-guest-plugins daemon (plugin object types for the Proxmox VE web UI)
+Documentation=https://github.com/Impre-visible/pve-guest-plugins
+After=network-online.target pve-cluster.service pveproxy.service docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/pve-guest-plugins/pve-guest-pluginsd
+Restart=on-failure
+RestartSec=5
+
+# Runs as root because the Docker socket and the node certificate key are
+# root's, but with no capability and a read-only view of the system.
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

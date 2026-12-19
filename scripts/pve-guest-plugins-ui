@@ -1,0 +1,102 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Adds or removes the pve-guest-plugins loader in the Proxmox VE index
+# template. The change is three lines between markers, right after the line
+# that loads pvemanagerlib.js; "disable" removes exactly those lines.
+#
+#   pve-guest-plugins-ui enable|disable|status
+#
+# Environment (for tests): PGP_TEMPLATE, PGP_PORT.
+
+set -eu
+
+TPL=${PGP_TEMPLATE:-/usr/share/pve-manager/index.html.tpl}
+PORT=${PGP_PORT:-8106}
+BEGIN='<!-- pve-guest-plugins:begin -->'
+END='<!-- pve-guest-plugins:end -->'
+ANCHOR='/pve2/js/pvemanagerlib.js'
+
+die() {
+    echo "pve-guest-plugins-ui: $*" >&2
+    exit 1
+}
+
+case "$PORT" in
+    '' | *[!0-9]*) die "PGP_PORT must be a number" ;;
+esac
+
+[ -f "$TPL" ] || die "$TPL not found"
+
+has_block() {
+    grep -qF -- "$BEGIN" "$TPL"
+}
+
+# replace_with FILE: atomically replace the template, keeping its mode and owner.
+replace_with() {
+    chmod --reference="$TPL" "$1"
+    chown --reference="$TPL" "$1" 2>/dev/null || true
+    mv -f "$1" "$TPL"
+}
+
+enable() {
+    if has_block; then
+        echo "already enabled in $TPL"
+        return 0
+    fi
+    count=$(grep -cF -- "$ANCHOR" "$TPL" || true)
+    [ "$count" = 1 ] || die "expected one line loading pvemanagerlib.js in $TPL, found $count; not touching it"
+
+    tmp=$(mktemp "$TPL.pgp.XXXXXX")
+    # The loader URL is built in the browser from the host name the user
+    # typed, so it works whatever name or address reaches the node.
+    PGP_LINE="    <script>document.write('<script src=\"https://'+location.hostname+':$PORT/loader.js\"><\\/script>')</script>" \
+    PGP_BEGIN="    $BEGIN" PGP_END="    $END" PGP_ANCHOR="$ANCHOR" \
+        awk '
+            { print }
+            index($0, ENVIRON["PGP_ANCHOR"]) {
+                print ENVIRON["PGP_BEGIN"]
+                print ENVIRON["PGP_LINE"]
+                print ENVIRON["PGP_END"]
+            }
+        ' "$TPL" >"$tmp" || {
+        rm -f "$tmp"
+        die "awk failed"
+    }
+    replace_with "$tmp"
+    echo "enabled in $TPL"
+}
+
+disable() {
+    if ! has_block; then
+        echo "not enabled in $TPL"
+        return 0
+    fi
+    tmp=$(mktemp "$TPL.pgp.XXXXXX")
+    PGP_BEGIN="$BEGIN" PGP_END="$END" awk '
+        index($0, ENVIRON["PGP_BEGIN"]) { skip = 1 }
+        !skip { print }
+        index($0, ENVIRON["PGP_END"]) { skip = 0 }
+    ' "$TPL" >"$tmp" || {
+        rm -f "$tmp"
+        die "awk failed"
+    }
+    replace_with "$tmp"
+    echo "disabled in $TPL"
+}
+
+case "${1:-}" in
+    enable) enable ;;
+    disable) disable ;;
+    status)
+        if has_block; then
+            echo enabled
+        else
+            echo disabled
+        fi
+        ;;
+    *)
+        echo "usage: $0 enable|disable|status" >&2
+        exit 2
+        ;;
+esac
