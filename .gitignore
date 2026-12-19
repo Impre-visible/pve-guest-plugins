@@ -1,0 +1,14 @@
+# Build output
+/dist/
+/bin/
+*.test
+*.out
+
+# Local test bench (built UI bundles, browser artifacts)
+/test/ui/build/
+/test/ui/artifacts/
+
+# Editors
+.vscode/
+.idea/
+*.swp
