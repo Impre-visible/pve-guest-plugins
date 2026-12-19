@@ -1,0 +1,24 @@
+#!/bin/sh
+# Test provider: every string it returns tries to inject HTML into the UI.
+# In the printf formats, \047 is a single quote and \\" an escaped JSON quote.
+cat >/dev/null
+case "$PGP_COMMAND" in
+describe)
+    printf '{"interfaceVersion":"1"}\n'
+    ;;
+list)
+    printf '{"objects":[{"kind":"thing","id":"t1","name":"<img src=x onerror=\\"window.__xss=\047name\047\\">","status":"ok","uptime":42,"fields":{"note":"<b>bold?</b>"}},'
+    printf '{"kind":"thing","id":"t2","name":"plain","status":"<i>weird</i>","fields":{"note":"x"}}]}\n'
+    ;;
+get)
+    printf '{"object":{"kind":"thing","id":"t1","name":"<img src=x onerror=\\"window.__xss=\047name\047\\">","status":"ok","uptime":42,"fields":{"note":"<b>bold?</b>"}},'
+    printf '"raw":{"html":"<script>window.__xss=\047raw\047</script>"},"metrics":{"load":0.25}}\n'
+    ;;
+logs)
+    printf '{"lines":[{"t":1766000000000,"s":"<u>src</u>","m":"<img src=x onerror=\\"window.__xss=\047log\047\\">"}]}\n'
+    ;;
+*)
+    printf '{"error":{"code":"unsupported","message":"no"}}\n'
+    exit 32
+    ;;
+esac

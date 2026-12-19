@@ -1,0 +1,36 @@
+{
+  "manifestVersion": 1,
+  "plugin": {
+    "id": "evil",
+    "version": "0.0.1",
+    "displayName": "Escaping test <b>plugin</b>",
+    "interfaceVersions": ["1"]
+  },
+  "endpoint": { "scope": "node", "implicit": { "id": "local" } },
+  "kinds": [
+    {
+      "kind": "thing",
+      "label": {
+        "singular": "Thing <img src=x onerror=\"window.__xss='label'\">",
+        "plural": "Things <img src=x onerror=\"window.__xss='plural'\">"
+      },
+      "icon": { "svg": "icons/thing.svg", "fallback": "fa fa-bug" },
+      "tree": { "show": true, "order": 1.5 },
+      "statuses": {
+        "ok": { "class": "running", "label": "ok <img src=x onerror=\"window.__xss='status'\">" }
+      },
+      "fields": [
+        { "name": "note", "title": "Note <img src=x onerror=\"window.__xss='ftitle'\">", "type": "string" }
+      ],
+      "metrics": {
+        "load": { "title": "Load <img src=x onerror=\"window.__xss='mtitle'\">", "unit": "fraction" }
+      },
+      "tabs": [
+        { "id": "summary", "kind": "summary", "title": "Summary <img src=x onerror=\"window.__xss='tab'\">", "iconCls": "fa fa-book" },
+        { "id": "logs", "kind": "logs", "title": "Logs", "iconCls": "fa fa-list" },
+        { "id": "raw", "kind": "json", "title": "Raw", "iconCls": "fa fa-code" },
+        { "id": "later", "kind": "charts", "title": "Charts", "iconCls": "fa fa-area-chart" }
+      ]
+    }
+  ]
+}
