@@ -427,6 +427,51 @@ async function rootScenario() {
     check('escaping: unsupported tab kind shows a notice', /not supported/.test(evil.unsupported), evil.unsupported);
     await page.screenshot({ path: path.join(ART, '06-escaping-plugin.png') });
 
+    // Datacenter > Search lists the tree's records in a grid. Its Name
+    // column (hidden by default) has no renderer, so the toolkit's column
+    // override (Proxmox.grid.column.Column, renderer: Ext.htmlEncode)
+    // encodes it: the record must hold the raw name, not an encoded one.
+    await page.evaluate(() => Ext.ComponentQuery.query('pveStdWorkspace')[0].selectById('root'));
+    // PVE.dc.Config's xtype has dots, which a ComponentQuery selector cannot name.
+    await page.waitForFunction(
+        () => Ext.ComponentManager.getAll().some((c) => c.$className === 'PVE.dc.Config' && c.rendered),
+        null,
+        { timeout: 10000 },
+    );
+    let search = await page.evaluate(async () => {
+        Ext.ComponentManager.getAll().find((c) => c.$className === 'PVE.dc.Config').selectById('search');
+        await new Promise((r) => setTimeout(r, 1000));
+        let grid = Ext.ComponentQuery.query('pveResourceGrid')[0];
+        if (!grid) {
+            return { grid: false };
+        }
+        grid.getColumns().forEach((c) => ['id', 'name'].includes(c.dataIndex) && c.show());
+        grid.getView().refresh();
+        await new Promise((r) => setTimeout(r, 300));
+        let rows = grid.getStore().getRange().filter((r) => String(r.get('type')).startsWith('pgp-'));
+        let t1 = rows.find((r) => r.get('id').endsWith('/t1'));
+        let nameCol = grid.getColumns().find((c) => c.dataIndex === 'name');
+        let cell = t1 && nameCol && grid.getView().getCell(t1, nameCol);
+        return {
+            grid: true,
+            rows: rows.length,
+            visible: grid.getVisibleColumns().map((c) => c.dataIndex).join(','),
+            nameText: cell ? (cell.dom || cell).textContent : null,
+            xss: window.__xss,
+            imgs: document.querySelectorAll('img[src="x"]').length,
+        };
+    });
+    check(
+        'escaping: Datacenter Search grid shows plugin names as plain text',
+        search.grid &&
+            search.rows > 0 &&
+            search.xss === undefined &&
+            search.imgs === 0 &&
+            /^<img src=x/.test(search.nameText || ''),
+        JSON.stringify(search),
+    );
+    await page.screenshot({ path: path.join(ART, '06b-datacenter-search.png') });
+
     // The model proxy other stores use must not carry plugin objects.
     let isolation = await page.evaluate(
         () =>
