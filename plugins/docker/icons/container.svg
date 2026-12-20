@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- A shipping container seen from the side: frame and vertical ribs. -->
+  <path fill="#000" fill-rule="evenodd" d="M1 4h14v9H1zm1.5 1.5v6h11v-6z"/>
+  <path fill="#000" d="M4 6h1v5H4zm2.33 0h1v5h-1zm2.34 0h1v5h-1zM11 6h1v5h-1z"/>
+</svg>

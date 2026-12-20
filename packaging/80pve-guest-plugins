@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// pve-guest-plugins: a pve-manager upgrade replaces the web UI template and
+// drops the loader line. Put it back while the daemon is enabled. The loader
+// itself turns off if the new UI does not have the hooks it expects.
+DPkg::Post-Invoke {
+    "if [ -x /usr/sbin/pve-guest-plugins-ui ] && systemctl is-enabled --quiet pve-guest-pluginsd 2>/dev/null; then /usr/sbin/pve-guest-plugins-ui enable >/dev/null 2>&1 || true; fi";
+};
